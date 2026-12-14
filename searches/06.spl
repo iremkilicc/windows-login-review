@@ -1,0 +1,15 @@
+index="soc_login_lab" earliest=0 latest=+10y (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval indexed_time=_time, parsed_time=strptime(replace(timestamp,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"), time_parse_failed=if(isnull(parsed_time),1,0)
+| eval _time=coalesce(parsed_time,indexed_time)
+| eval requested_start="0", requested_end=""
+| eval range_start=case(requested_start="",0,isnum(requested_start),tonumber(requested_start),true(),relative_time(now(),requested_start)), range_end=case(requested_end="",relative_time(now(),"+10y"),requested_end="now",now(),isnum(requested_end),tonumber(requested_end),true(),relative_time(now(),requested_end))
+| where isnotnull(_time) AND _time>=range_start AND _time<range_end
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account="*" src_ip="*"
+| where event_id=4625 AND time_parse_failed=0 AND src_ip!="bilinmiyor" AND src_ip!="-" AND account!="bilinmiyor" | bin _time span=5m | stats count as deneme by _time device account src_ip | where deneme>=tonumber("5") | eval gerekce="Aynı cihaz, hesap ve IP için 5 dakikalık dilimde ".deneme." hata." | sort 100 - deneme
+| eval zaman_goster=strftime(_time,"%Y-%m-%d %H:%M:%S")
+| eval account_goster=account
+| eval src_ip_goster=src_ip
+| table zaman_goster device account_goster src_ip_goster deneme gerekce account src_ip
+| rename zaman_goster as "5 dk dilim başlangıcı", device as "Cihaz", account_goster as "Hesap", src_ip_goster as "Kaynak IP", deneme as "Hata sayısı", gerekce as "Gerekçe"

@@ -1,0 +1,46 @@
+{
+  "method": "Independent Python oracle; compare against live SPL, not an SPL execution test",
+  "count": 5,
+  "matches": [
+    {
+      "device": "LAB-WIN01",
+      "account": "lab_deniz",
+      "src_ip": "198.51.100.20",
+      "failures": 10,
+      "success_utc": "2026-12-07T09:12:00Z",
+      "seconds": 120.0
+    },
+    {
+      "device": "LAB-SRV02",
+      "account": "lab_target",
+      "src_ip": "198.51.100.100",
+      "failures": 30,
+      "success_utc": "2026-12-07T14:01:40Z",
+      "seconds": 100.0
+    },
+    {
+      "device": "LAB-SRV02",
+      "account": "lab_target",
+      "src_ip": "198.51.100.100",
+      "failures": 30,
+      "success_utc": "2026-12-09T14:01:40Z",
+      "seconds": 100.0
+    },
+    {
+      "device": "LAB-SRV02",
+      "account": "lab_target",
+      "src_ip": "198.51.100.100",
+      "failures": 30,
+      "success_utc": "2026-12-11T14:01:40Z",
+      "seconds": 100.0
+    },
+    {
+      "device": "LAB-SRV02",
+      "account": "lab_target",
+      "src_ip": "198.51.100.100",
+      "failures": 30,
+      "success_utc": "2026-12-13T14:01:40Z",
+      "seconds": 100.0
+    }
+  ]
+}

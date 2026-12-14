@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<nav>
+  <view name="login_overview" default="true" />
+  <view name="training_overview" />
+  <view name="login_investigation" />
+</nav>

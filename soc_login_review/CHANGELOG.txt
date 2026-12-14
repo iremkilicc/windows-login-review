@@ -1,0 +1,46 @@
+0.4.2 candidate
+- Layout only; searches, filters, thresholds and evidence links are unchanged.
+- Shorter counter cards, one-line panel notes, tighter spacing and smaller table
+  text. Filters fit on one line on wide screens.
+- The two five-minute findings use full-width rows. Tried accounts are shown as
+  one comma-separated list instead of one line per account.
+- Narrow screens: counters wrap to two columns; below 760 px panels stack and
+  the page no longer keeps Splunk's 960 px minimum width.
+- The layout rules are a small style block in an HTML panel; no JavaScript. If
+  the style block is removed, the views keep working with the default layout.
+- Installed and exercised on Splunk Enterprise 10.6 with the training index at
+  1440, 1024, 820 and 700 px widths.
+
+0.4.1 candidate
+- Data health: the unparsed-time count shows 0 instead of a blank cell when no
+  event matches the filters (present since 0.3.x).
+- Hourly chart: hours without events between the first and last matching event
+  are drawn as 0 instead of being joined by a straight line.
+- Evidence view text and README: links open with results already loaded;
+  Submit is needed only after changing a filter (observed on 0.4.0).
+- Installed and exercised on Splunk Enterprise 10.6 with the training index.
+
+0.4.0 candidate
+- Redesigned overview order: counters and data health first, then the
+  success-after-failure finding, five-minute findings, hourly chart and lists.
+- Counters show event codes; a non-zero failure count is highlighted for review.
+- Readable column labels; account/src_ip stay hidden in results for drilldowns.
+- One-line explanation inside each panel; shorter limits section at the bottom.
+- Multi-account findings gain an explanation column. Outcome and count coloring.
+- Evidence view: readable summary/event labels and an investigation checklist.
+- Installed and exercised on Splunk Enterprise 10.6 with the training index.
+
+0.3.1 candidate
+- Correct new-install is_configured flag and disable catalog update checking.
+- Include sc_admin in app administrator write permissions.
+- Local AppInspect 4.4.1: no failures/errors; Windows checks and online review pending.
+
+0.3.0 candidate
+- Separate indexed-data and synthetic-training dashboards.
+- Native searches honor bounded dispatch time; broad scans only in Training.
+- Add evidence drilldowns retaining account/IP and selected time range.
+- Show success/failure and logon-type descriptions.
+- Add configurable thresholds and explicit finding explanations.
+- Count timestamp parse problems; do not use those events in time detections.
+- Add English core docs, package identity and original icons.
+- Runtime tests for this version and public submission are pending.

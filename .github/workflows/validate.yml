@@ -1,0 +1,36 @@
+name: Validate Splunk app
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and check package
+        run: |
+          python -m unittest discover -s tests -v
+          python work/build_dashboard.py
+          python work/build_icons.py
+          python work/sequence_expectations.py
+          python work/check_and_package.py
+      - name: Install official static validator
+        run: python -m pip install splunk-appinspect
+      - name: Run AppInspect
+        run: splunk-appinspect inspect dist/soc_login_review-0.4.2.tar.gz --mode precert --output-file dist/appinspect-ci.json --data-format json
+      - name: Enforce report results
+        run: python work/check_appinspect_report.py dist/appinspect-ci.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-reports
+          path: |
+            dist/*.json
+            dist/soc_login_review-0.4.2.tar.gz
+

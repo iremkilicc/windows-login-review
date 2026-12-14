@@ -1,0 +1,409 @@
+<?xml version='1.0' encoding='utf-8'?>
+<form version="1.1" theme="light">
+  <label>Windows Giriş İnceleme</label>
+  <description>Windows 4624/4625 girişleri. Index ve zaman aralığını seçip Submit'e basın; satıra tıklayınca kanıt ekranı açılır. Bulgular inceleme adayıdır, saldırı kanıtı değildir.</description>
+  <fieldset submitButton="true" autoRun="false">
+    <input type="text" token="log_index">
+      <label>Index adı</label>
+      <default>windows_security</default>
+    </input>
+    <input type="text" token="account_filter">
+      <label>Hesap (tümü: *)</label>
+      <default>*</default>
+    </input>
+    <input type="text" token="ip_filter">
+      <label>Kaynak IP (tümü: *)</label>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="failure_threshold">
+      <label>Hata eşiği</label>
+      <choice value="5">5</choice>
+      <choice value="10">10</choice>
+      <choice value="20">20</choice>
+      <choice value="30">30</choice>
+      <choice value="50">50</choice>
+      <default>5</default>
+    </input>
+    <input type="dropdown" token="account_threshold">
+      <label>Farklı hesap eşiği</label>
+      <choice value="3">3</choice>
+      <choice value="5">5</choice>
+      <choice value="10">10</choice>
+      <choice value="20">20</choice>
+      <default>3</default>
+    </input>
+    <input type="time" token="period">
+      <label>Zaman aralığı</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <row id="sayaclar">
+    <panel>
+      <title>Toplam giriş olayı</title>
+      <single>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| stats count as toplam</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="height">80</option>
+        <option name="underLabel">4624 + 4625 · seçili aralık</option>
+        <option name="numberPrecision">0</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Başarılı giriş</title>
+      <single>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| stats count(eval(event_id=4624)) as basarili</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="height">80</option>
+        <option name="underLabel">Olay kodu 4624</option>
+        <option name="numberPrecision">0</option>
+        <option name="useThousandSeparators">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Başarısız giriş</title>
+      <single>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| stats count(eval(event_id=4625)) as basarisiz</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="height">80</option>
+        <option name="underLabel">Olay kodu 4625</option>
+        <option name="numberPrecision">0</option>
+        <option name="useThousandSeparators">1</option>
+        <option name="useColors">1</option>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+        <option name="rangeValues">[0]</option>
+        <option name="rangeColors">["0x53A051","0xF1813F"]</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Veri sağlığı</title>
+      <html>
+        <p>Boş alanlı kayıtlar sayaçlarda var, bulgu tablolarında yok.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| stats count(eval(account="bilinmiyor")) as eksik_hesap count(eval(src_ip="bilinmiyor" OR src_ip="-")) as eksik_ip
+| rename eksik_hesap as "Hesap alanı boş", eksik_ip as "IP alanı boş"</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["Hesap alanı boş", "IP alanı boş"]</fields>
+        <format type="color" field="Hesap alanı boş">
+          <colorPalette type="list">[#53A051,#F1813F]</colorPalette>
+          <scale type="threshold">1</scale>
+        </format>
+        <format type="color" field="IP alanı boş">
+          <colorPalette type="list">[#53A051,#F1813F]</colorPalette>
+          <scale type="threshold">1</scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Önce bakın · hatalardan sonra başarılı giriş</title>
+      <html>
+        <p>Aynı cihaz, hesap ve IP için başarılı girişten önceki 10 dakikada en az hata eşiği kadar başarısız giriş. Parola denemesi olabilir; yazım hatası, eski kayıtlı parola veya izinli test de olabilir. Satıra tıklayınca kanıt ekranı açılır.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| where account!="bilinmiyor" AND src_ip!="bilinmiyor" AND src_ip!="-" AND time_parse_failed=0
+| sort 0 _time -event_id
+| streamstats time_window=10m count(eval(event_id=4625)) as onceki_hatalar min(eval(if(event_id=4625,_time,null()))) as ilk_deneme max(eval(if(event_id=4625,_time,null()))) as son_hata by device account src_ip
+| eval sure_saniye=round(_time-ilk_deneme,0)
+| where event_id=4624 AND onceki_hatalar&gt;=tonumber($failure_threshold|s$) AND son_hata&lt;_time AND sure_saniye&gt;0 AND sure_saniye&lt;=600
+| eval gerekce="Başarıdan önceki 10 dakikada ".onceki_hatalar." hata; ilk hatadan başarıya ".sure_saniye." saniye."
+| sort 100 - _time
+| eval zaman_goster=strftime(_time,"%Y-%m-%d %H:%M:%S")
+| eval account_goster=account
+| eval src_ip_goster=src_ip
+| table zaman_goster device account_goster src_ip_goster onceki_hatalar sure_saniye gerekce account src_ip
+| rename zaman_goster as "Başarılı giriş zamanı", device as "Cihaz", account_goster as "Hesap", src_ip_goster as "Kaynak IP", onceki_hatalar as "Önceki hata", sure_saniye as "İlk hatadan başarıya (sn)", gerekce as "Gerekçe"</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["Başarılı giriş zamanı", "Cihaz", "Hesap", "Kaynak IP", "Önceki hata", "İlk hatadan başarıya (sn)", "Gerekçe"]</fields>
+        <format type="color" field="Önceki hata">
+          <colorPalette type="minMidMax" minColor="#FFFFFF" maxColor="#F1813F" />
+          <scale type="minMidMax" />
+        </format>
+        <option name="drilldown">row</option>
+        <drilldown>
+          <link>login_investigation?form.log_index=$log_index|u$&amp;form.account_filter=$row.account|u$&amp;form.ip_filter=$row.src_ip|u$&amp;form.period.earliest=$period.earliest|u$&amp;form.period.latest=$period.latest|u$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>5 dakikada yoğun başarısız giriş</title>
+      <html>
+        <p>Aynı cihaz, hesap ve IP için sabit 5 dakikalık dilimde en az hata eşiği kadar başarısız giriş. Dilim sınırına bölünen veya yavaş yayılan denemeler görünmeyebilir.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| where event_id=4625 AND time_parse_failed=0 AND src_ip!="bilinmiyor" AND src_ip!="-" AND account!="bilinmiyor" | bin _time span=5m | stats count as deneme by _time device account src_ip | where deneme&gt;=tonumber($failure_threshold|s$) | eval gerekce="Aynı cihaz, hesap ve IP için 5 dakikalık dilimde ".deneme." hata." | sort 100 - deneme
+| eval zaman_goster=strftime(_time,"%Y-%m-%d %H:%M:%S")
+| eval account_goster=account
+| eval src_ip_goster=src_ip
+| table zaman_goster device account_goster src_ip_goster deneme gerekce account src_ip
+| rename zaman_goster as "5 dk dilim başlangıcı", device as "Cihaz", account_goster as "Hesap", src_ip_goster as "Kaynak IP", deneme as "Hata sayısı", gerekce as "Gerekçe"</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["5 dk dilim başlangıcı", "Cihaz", "Hesap", "Kaynak IP", "Hata sayısı", "Gerekçe"]</fields>
+        <format type="color" field="Hata sayısı">
+          <colorPalette type="minMidMax" minColor="#FFFFFF" maxColor="#F1813F" />
+          <scale type="minMidMax" />
+        </format>
+        <option name="drilldown">row</option>
+        <drilldown>
+          <link>login_investigation?form.log_index=$log_index|u$&amp;form.account_filter=$row.account|u$&amp;form.ip_filter=$row.src_ip|u$&amp;form.period.earliest=$period.earliest|u$&amp;form.period.latest=$period.latest|u$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>5 dakikada birden çok hesabı deneyen IP</title>
+      <html>
+        <p>Tek IP aynı 5 dakikalık dilimde en az seçili sayıda farklı hesapta başarısız giriş üretmiş. Parola püskürtme ile uyumlu olabilir; aynı parolanın denendiği bu kayıtlardan anlaşılamaz.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| where event_id=4625 AND time_parse_failed=0 AND src_ip!="bilinmiyor" AND src_ip!="-" AND account!="bilinmiyor" | bin _time span=5m | stats count as deneme dc(account) as hesap_sayisi values(account) as hesaplar by _time src_ip | where hesap_sayisi&gt;=tonumber($account_threshold|s$) | eval hesaplar=mvjoin(hesaplar,", ") | eval gerekce="Aynı 5 dakikalık dilimde ".hesap_sayisi." farklı hesap için ".deneme." hata." | sort 100 - hesap_sayisi
+| eval zaman_goster=strftime(_time,"%Y-%m-%d %H:%M:%S")
+| eval src_ip_goster=src_ip
+| table zaman_goster src_ip_goster hesap_sayisi deneme hesaplar gerekce src_ip
+| rename zaman_goster as "5 dk dilim başlangıcı", src_ip_goster as "Kaynak IP", hesap_sayisi as "Farklı hesap", deneme as "Hata sayısı", hesaplar as "Denenen hesaplar", gerekce as "Gerekçe"</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["5 dk dilim başlangıcı", "Kaynak IP", "Farklı hesap", "Hata sayısı", "Denenen hesaplar", "Gerekçe"]</fields>
+        <format type="color" field="Farklı hesap">
+          <colorPalette type="minMidMax" minColor="#FFFFFF" maxColor="#F1813F" />
+          <scale type="minMidMax" />
+        </format>
+        <option name="drilldown">row</option>
+        <drilldown>
+          <link>login_investigation?form.log_index=$log_index|u$&amp;form.account_filter=*&amp;form.ip_filter=$row.src_ip|u$&amp;form.period.earliest=$period.earliest|u$&amp;form.period.latest=$period.latest|u$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Saatlik başarılı ve başarısız girişler</title>
+      <html>
+        <p>Saat başına giriş sayısı. Kayıt olmayan saatler 0 çizilir; bu, log toplama kesintisi de olabilir.</p>
+      </html>
+      <chart>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| where time_parse_failed=0 | timechart span=1h fixedrange=false cont=true count by sonuc | fillnull value=0</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="height">230</option>
+        <option name="charting.fieldColors">{"Başarılı": 0x53A051, "Başarısız": 0xF1813F}</option>
+        <option name="charting.axisTitleX.visibility">collapsed</option>
+        <option name="charting.axisTitleY.text">Olay sayısı</option>
+        <option name="charting.legend.placement">bottom</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Kaynak IP'ye göre başarısız girişler</title>
+      <html>
+        <p>IP'ye tıklayın: o kaynaktan gelen tüm kayıtlar kanıt ekranında açılır. "bilinmiyor" IP alanı boş kayıtlardır.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| where event_id=4625 | stats count as deneme dc(eval(if(account!="bilinmiyor",account,null()))) as hesap_sayisi by src_ip | sort 100 - deneme
+| eval src_ip_goster=src_ip
+| table src_ip_goster deneme hesap_sayisi src_ip
+| rename src_ip_goster as "Kaynak IP", deneme as "Başarısız deneme", hesap_sayisi as "Farklı hesap"</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["Kaynak IP", "Başarısız deneme", "Farklı hesap"]</fields>
+        <format type="color" field="Başarısız deneme">
+          <colorPalette type="minMidMax" minColor="#FFFFFF" maxColor="#F1813F" />
+          <scale type="minMidMax" />
+        </format>
+        <option name="drilldown">row</option>
+        <drilldown>
+          <link>login_investigation?form.log_index=$log_index|u$&amp;form.account_filter=*&amp;form.ip_filter=$row.src_ip|u$&amp;form.period.earliest=$period.earliest|u$&amp;form.period.latest=$period.latest|u$</link>
+        </drilldown>
+      </table>
+    </panel>
+    <panel>
+      <title>Hesaba göre başarısız girişler</title>
+      <html>
+        <p>Hesaba tıklayın: o hesabın tüm kayıtları kanıt ekranında açılır. "bilinmiyor" hesap alanı boş kayıtlardır.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| where event_id=4625 | stats count as deneme dc(eval(if(src_ip!="bilinmiyor" AND src_ip!="-",src_ip,null()))) as ip_sayisi by account | sort 100 - deneme
+| eval account_goster=account
+| table account_goster deneme ip_sayisi account
+| rename account_goster as "Hesap", deneme as "Başarısız deneme", ip_sayisi as "Farklı kaynak IP"</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["Hesap", "Başarısız deneme", "Farklı kaynak IP"]</fields>
+        <format type="color" field="Başarısız deneme">
+          <colorPalette type="minMidMax" minColor="#FFFFFF" maxColor="#F1813F" />
+          <scale type="minMidMax" />
+        </format>
+        <option name="drilldown">row</option>
+        <drilldown>
+          <link>login_investigation?form.log_index=$log_index|u$&amp;form.account_filter=$row.account|u$&amp;form.ip_filter=*&amp;form.period.earliest=$period.earliest|u$&amp;form.period.latest=$period.latest|u$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>En yeni 100 olay</title>
+      <html>
+        <p>Filtreye uyan en yeni 100 olay. Satıra tıklayınca aynı hesap ve kaynak IP için kanıt ekranı açılır.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval time_parse_failed=0
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| sort 100 - _time
+| eval giris_turu=if(logon_type="bilinmiyor",giris_turu,giris_turu." (".logon_type.")")
+| eval zaman_goster=strftime(_time,"%Y-%m-%d %H:%M:%S")
+| eval account_goster=account
+| eval src_ip_goster=src_ip
+| table zaman_goster device sonuc event_id account_goster src_ip_goster giris_turu account src_ip
+| rename zaman_goster as "Zaman", device as "Cihaz", sonuc as "Sonuç", event_id as "Olay kodu", account_goster as "Hesap", src_ip_goster as "Kaynak IP", giris_turu as "Giriş türü"</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["Zaman", "Cihaz", "Sonuç", "Olay kodu", "Hesap", "Kaynak IP", "Giriş türü"]</fields>
+        <format type="color" field="Sonuç">
+          <colorPalette type="map">{"Başarısız":#DC4E41,"Başarılı":#53A051}</colorPalette>
+        </format>
+        <option name="drilldown">row</option>
+        <drilldown>
+          <link>login_investigation?form.log_index=$log_index|u$&amp;form.account_filter=$row.account|u$&amp;form.ip_filter=$row.src_ip|u$&amp;form.period.earliest=$period.earliest|u$&amp;form.period.latest=$period.latest|u$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Sınırlar ve yorum</title>
+      <html>
+        <p>Bulgular inceleme adayıdır; doğrulanmış saldırı değildir. Hesap sahibini, kaynak cihazı ve hata nedenini doğrulayın. Eşik değişiklikleri sonuçları değiştirir.</p>
+        <p>Tablolar en fazla 100 satır gösterir; sayaçlar tüm eşleşmeleri sayar. Seçili zaman aralığının başlangıcı önceki hataları kesebilir; incelemede aralığı genişletin.</p>
+        <p>Büyük veride sort/streamstats sınırları değerlendirilmelidir. Uygulama otomatik engelleme, veri toplama veya dış servise gönderim yapmaz. Gerçek veri ekranı kayıtlı _time değerini kullanır.</p>
+        <p>Hata sonrası başarı: arada başka başarılı girişler olabilir; aynı saniyedeki olayların sırası belirsizdir.</p>
+        <style>
+body{min-width:0}
+.dashboard-body{padding:10px 16px 16px}
+.dashboard-header{margin:0 0 6px;padding-top:2px}
+.dashboard-header .description{margin:2px 0 0;max-width:1100px;font-size:13px;line-height:18px;color:#5c6773}
+.fieldset{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;margin:0 0 6px}
+.fieldset::before,.fieldset::after{display:none}
+.fieldset .input{width:165px;margin:0}
+.fieldset .input label{margin-bottom:2px;font-size:12px;line-height:16px;color:#5c6773}
+.fieldset .splunk-dropdown div:not(.modal),.fieldset .splunk-dropdown button{max-width:100%}
+.fieldset .form-submit{padding-top:18px;margin:0}
+.fieldset .hide-global-filters{margin:26px 0 0 2px;line-height:16px}
+.dashboard-panel{margin:0 6px 6px 0}
+.dashboard-panel .panel-title{padding:8px 12px 2px;font-size:14px;line-height:18px;font-weight:600}
+.dashboard-element.html p,.dashboard-element.html li{font-size:12px;line-height:17px;color:#5c6773}
+.dashboard-element.html p{margin:0 0 6px}
+.dashboard-element table th,.dashboard-element table td{padding:4px 8px;font-size:13px;line-height:18px}
+.dashboard-element table td:nth-child(-n+4){white-space:nowrap}
+#ozet td{font-size:20px;line-height:26px;font-weight:600}
+#olaylar td:nth-child(9){min-width:180px;font-size:12px;word-break:break-all}
+@media (max-width:1100px){#sayaclar{flex-wrap:wrap}#sayaclar .dashboard-cell{flex:0 0 50% !important;width:50% !important}}
+@media (max-width:900px){.fieldset .hide-global-filters{flex-basis:100%;margin:0 0 0 2px}.dashboard-element table th,.dashboard-element table td{padding:3px 6px;font-size:12px;line-height:16px}.dashboard-element table td:nth-child(-n+4){white-space:normal}.dashboard-element table td:first-child{min-width:80px}}
+@media (max-width:760px){.dashboard-row{flex-wrap:wrap}.dashboard-row .dashboard-cell{flex:0 0 100% !important;width:100% !important}.fieldset .input{width:200px}.fieldset .form-submit{flex-basis:100%;padding-top:0}}
+</style>
+      </html>
+    </panel>
+  </row>
+</form>

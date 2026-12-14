@@ -1,0 +1,28 @@
+{
+  "total": 4170,
+  "event_counts": {
+    "4625": 550,
+    "4624": 3620
+  },
+  "scenario_counts": {
+    "normal_typo": 3,
+    "stale_service_credentials": 84,
+    "baseline_success": 3500,
+    "concentrated_failures": 11,
+    "typo_then_success": 210,
+    "multiple_accounts": 3,
+    "service_failures": 2,
+    "ordinary_success": 2,
+    "missing_source": 8,
+    "failure_burst": 210,
+    "burst_followed_by_success": 4,
+    "multi_account_attempts": 70,
+    "distributed_attempts": 42,
+    "missing_account": 7,
+    "success_before_failure": 14
+  },
+  "missing_source": 8,
+  "missing_account": 7,
+  "first_utc": "2026-12-07T09:00:00Z",
+  "last_utc": "2026-12-13T17:04:20Z"
+}

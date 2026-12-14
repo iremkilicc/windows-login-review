@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='utf-8'?>
+<form version="1.1" theme="light">
+  <label>Eğitim · Kanıt İnceleme</label>
+  <description>Seçili hesap ve/veya kaynak IP için kayıtlar. Bağlantıyla açıldığında sonuçlar hemen yüklenir; filtreyi değiştirirseniz Submit'e basın. Birden fazla hedef cihaz olabilir; Cihaz sütununa bakın.</description>
+  <fieldset submitButton="true" autoRun="false">
+    <input type="text" token="log_index">
+      <label>Index adı</label>
+      <default>soc_login_lab</default>
+    </input>
+    <input type="text" token="account_filter">
+      <label>Hesap (tümü: *)</label>
+      <default>*</default>
+    </input>
+    <input type="text" token="ip_filter">
+      <label>Kaynak IP (tümü: *)</label>
+      <default>*</default>
+    </input>
+    <input type="time" token="period">
+      <label>Zaman aralığı</label>
+      <default>
+        <earliest>0</earliest>
+        <latest />
+      </default>
+    </input>
+  </fieldset>
+  <row>
+    <panel id="ozet">
+      <title>Sonuç özeti</title>
+      <html>
+        <p>Seçili filtre ve zaman aralığındaki tüm eşleşmeler sayılır; 200 sınırı yalnızca aşağıdaki olay listesine uygulanır.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval indexed_time=_time, parsed_time=strptime(replace(timestamp,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"), time_parse_failed=if(isnull(parsed_time),1,0)
+| eval _time=coalesce(parsed_time,indexed_time)
+| eval requested_start=$period.earliest|s$, requested_end=$period.latest|s$
+| eval range_start=case(requested_start="",0,isnum(requested_start),tonumber(requested_start),true(),relative_time(now(),requested_start)), range_end=case(requested_end="",relative_time(now(),"+10y"),requested_end="now",now(),isnum(requested_end),tonumber(requested_end),true(),relative_time(now(),requested_end))
+| where isnotnull(_time) AND _time&gt;=range_start AND _time&lt;range_end
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| stats count as toplam count(eval(event_id=4624)) as basarili count(eval(event_id=4625)) as basarisiz dc(device) as cihaz_sayisi
+| rename toplam as "Toplam olay", basarili as "Başarılı (4624)", basarisiz as "Başarısız (4625)", cihaz_sayisi as "Hedef cihaz"</query>
+          <earliest>0</earliest>
+          <latest>+10y</latest>
+        </search>
+        <option name="count">10</option>
+        <fields>["Toplam olay", "Başarılı (4624)", "Başarısız (4625)", "Hedef cihaz"]</fields>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel id="olaylar">
+      <title>Olaylar · eskiden yeniye (en yeni 200)</title>
+      <html>
+        <p>Seçili aralıktaki en yeni 200 olay eskiden yeniye sıralanır. Ham kayıt kaynaktaki orijinal metindir. CSV için panelin Export düğmesini kullanın.</p>
+      </html>
+      <table>
+        <search>
+          <query>index=$log_index|s$ (EventCode=4624 OR EventCode=4625 OR EventID=4624 OR EventID=4625)
+| eval indexed_time=_time, parsed_time=strptime(replace(timestamp,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"), time_parse_failed=if(isnull(parsed_time),1,0)
+| eval _time=coalesce(parsed_time,indexed_time)
+| eval requested_start=$period.earliest|s$, requested_end=$period.latest|s$
+| eval range_start=case(requested_start="",0,isnum(requested_start),tonumber(requested_start),true(),relative_time(now(),requested_start)), range_end=case(requested_end="",relative_time(now(),"+10y"),requested_end="now",now(),isnum(requested_end),tonumber(requested_end),true(),relative_time(now(),requested_end))
+| where isnotnull(_time) AND _time&gt;=range_start AND _time&lt;range_end
+| eval event_id=tonumber(coalesce(EventCode,EventID)), account=coalesce(nullif(nullif(trim(TargetUserName),""),"-"),nullif(nullif(trim(Target_User_Name),""),"-"),"bilinmiyor"), src_ip=coalesce(nullif(nullif(trim(IpAddress),""),"-"),nullif(nullif(trim(Source_Network_Address),""),"-"),"bilinmiyor"), device=coalesce(nullif(trim(extracted_host),""),host,"bilinmiyor"), logon_type=tostring(coalesce(LogonType,Logon_Type,"bilinmiyor"))
+| eval sonuc=if(event_id=4624,"Başarılı","Başarısız"), giris_turu=case(logon_type="2","Yerel etkileşimli",logon_type="3","Ağ",logon_type="4","Toplu görev",logon_type="5","Hizmet",logon_type="7","Kilit açma",logon_type="8","Ağ / cleartext türü",logon_type="9","Yeni kimlik bilgileri",logon_type="10","Uzak etkileşimli / RDP",logon_type="11","Önbellekli etkileşimli",true(),"Diğer / bilinmiyor")
+| search account=$account_filter|s$ src_ip=$ip_filter|s$
+| eval failure_reason=coalesce(FailureReason,Failure_Reason,Status,"bilinmiyor")
+| sort 200 - _time
+| sort 0 _time
+| eval giris_turu=if(logon_type="bilinmiyor",giris_turu,giris_turu." (".logon_type.")")
+| eval zaman_goster=strftime(_time,"%Y-%m-%d %H:%M:%S")
+| table zaman_goster device account src_ip sonuc event_id giris_turu failure_reason _raw
+| rename zaman_goster as "Zaman", device as "Cihaz", account as "Hesap", src_ip as "Kaynak IP", sonuc as "Sonuç", event_id as "Olay kodu", giris_turu as "Giriş türü", failure_reason as "Hata nedeni", _raw as "Ham kayıt"</query>
+          <earliest>0</earliest>
+          <latest>+10y</latest>
+        </search>
+        <option name="count">20</option>
+        <option name="wrap">true</option>
+        <fields>["Zaman", "Cihaz", "Hesap", "Kaynak IP", "Sonuç", "Olay kodu", "Giriş türü", "Hata nedeni", "Ham kayıt"]</fields>
+        <format type="color" field="Sonuç">
+          <colorPalette type="map">{"Başarısız":#DC4E41,"Başarılı":#53A051}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>İnceleme sırası</title>
+      <html>
+        <ol>
+          <li>Kaynak beklenen bir cihaz veya servis mi?</li>
+          <li>Hesap sahibi bu girişi yaptı mı?</li>
+          <li>Giriş türü ve hata nedeni ne söylüyor?</li>
+          <li>Başarıdan sonra ilgili süreç veya ağ kayıtlarında ek bulgu var mı?</li>
+        </ol>
+        <p>Dışa aktarılan tablo bir kanıt listesidir; otomatik olay kararı değildir.</p>
+        <style>
+body{min-width:0}
+.dashboard-body{padding:10px 16px 16px}
+.dashboard-header{margin:0 0 6px;padding-top:2px}
+.dashboard-header .description{margin:2px 0 0;max-width:1100px;font-size:13px;line-height:18px;color:#5c6773}
+.fieldset{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;margin:0 0 6px}
+.fieldset::before,.fieldset::after{display:none}
+.fieldset .input{width:165px;margin:0}
+.fieldset .input label{margin-bottom:2px;font-size:12px;line-height:16px;color:#5c6773}
+.fieldset .splunk-dropdown div:not(.modal),.fieldset .splunk-dropdown button{max-width:100%}
+.fieldset .form-submit{padding-top:18px;margin:0}
+.fieldset .hide-global-filters{margin:26px 0 0 2px;line-height:16px}
+.dashboard-panel{margin:0 6px 6px 0}
+.dashboard-panel .panel-title{padding:8px 12px 2px;font-size:14px;line-height:18px;font-weight:600}
+.dashboard-element.html p,.dashboard-element.html li{font-size:12px;line-height:17px;color:#5c6773}
+.dashboard-element.html p{margin:0 0 6px}
+.dashboard-element table th,.dashboard-element table td{padding:4px 8px;font-size:13px;line-height:18px}
+.dashboard-element table td:nth-child(-n+4){white-space:nowrap}
+#ozet td{font-size:20px;line-height:26px;font-weight:600}
+#olaylar td:nth-child(9){min-width:180px;font-size:12px;word-break:break-all}
+@media (max-width:1100px){#sayaclar{flex-wrap:wrap}#sayaclar .dashboard-cell{flex:0 0 50% !important;width:50% !important}}
+@media (max-width:900px){.fieldset .hide-global-filters{flex-basis:100%;margin:0 0 0 2px}.dashboard-element table th,.dashboard-element table td{padding:3px 6px;font-size:12px;line-height:16px}.dashboard-element table td:nth-child(-n+4){white-space:normal}.dashboard-element table td:first-child{min-width:80px}}
+@media (max-width:760px){.dashboard-row{flex-wrap:wrap}.dashboard-row .dashboard-cell{flex:0 0 100% !important;width:100% !important}.fieldset .input{width:200px}.fieldset .form-submit{flex-basis:100%;padding-top:0}}
+</style>
+      </html>
+    </panel>
+  </row>
+</form>
