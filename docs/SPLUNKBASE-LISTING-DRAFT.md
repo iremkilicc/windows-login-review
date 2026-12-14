@@ -1,38 +1,35 @@
-# Listing draft — not submitted
+# Splunkbase listing draft — version 0.4.2
 
-Name candidate: Windows Login Review
-Author: iremkilicc
-Support/contact: https://github.com/iremkilicc (owner-provided profile; dedicated repository issue tracker pending)
-License: MIT License (owner approved public use, modification, and redistribution with copyright and license notice retained).
-Platform: Splunk Enterprise; select only versions actually tested at release
-Cloud: not validated
+Draft only. Not submitted, published, or approved.
+
+## Basic listing choices
+
+- App name: Windows Login Review (check name availability in Splunkbase)
+- Publisher: iremkilicc
+- App type: App
+- Hosting: Splunkbase hosted
+- Access: Anyone can download
+- License: MIT License
+- Source and issue tracker: https://github.com/iremkilicc/windows-login-review
+- Support level: community project; no SLA
+- Compatibility: Splunk Enterprise 10.6.2.5 was exercised with synthetic training events. Splunk Cloud compatibility and real Windows log mappings are not established.
 
 ## Short description
-Investigate Windows authentication failures and subsequent successes using
-explainable candidate tables and evidence drilldowns.
 
-## Description
-Windows Login Review is a focused, read-only authentication investigation app
-for existing Windows Security events 4624 and 4625 in Splunk Enterprise.
-It offers success/failure summaries, data-health counts, source/account views,
-fixed-window failure and multi-account candidates, and success-after-failure
-investigation candidates. Row links open contextual evidence tables with readable
-outcomes, logon types and raw records. Thresholds are adjustable.
+Investigate Windows 4624 and 4625 authentication events with explainable review candidates and evidence drilldowns.
 
-A separate Training view supports the project's reproducible synthetic CSV lab.
-The app does not ingest data, repair indexed timestamps, contact external APIs,
-block traffic, assign users new privileges or assert that a candidate is a
-confirmed attack. Field mappings, time semantics, display limits and known benign
-explanations are documented in the packaged README.
+## Full description
 
-## Release notes
-0.3.0 candidate: separate native/training views, evidence drilldowns, explanatory
-labels, adjustable thresholds, package metadata and English core documentation.
-Runtime verification and AppInspect results must be attached before publication.
+Windows Login Review is a focused, read-only Splunk app for investigating existing Windows Security authentication events 4624 (successful logon) and 4625 (failed logon). It summarizes activity and data health, highlights fixed-window bursts of failures, activity across multiple accounts, and successful logons following failures, then links findings to the underlying records.
 
-## Claims deliberately not made
-No Splunk certification/endorsement, guaranteed brute-force detection, production
-throughput, universal Windows field compatibility, automatic incident response,
-or Cloud approval. No "first", "unique" or "AI-powered" claims.
+The app includes account, source IP, time-range, and evidence views, plus a separate Training view for the project's synthetic lab. Findings are investigation leads, not proof of compromise. The app does not collect logs, repair indexed timestamps, contact external services, assign privileges, block traffic, or take automated response actions.
 
+The package was exercised with synthetic training events on Splunk Enterprise 10.6.2.5. Real Windows Security data and Splunk Cloud compatibility have not been established. Review the included README for field mappings, time behavior, limits, installation, and troubleshooting.
 
+## Version 0.4.2 release notes
+
+Improved dashboard layout for wide and narrow screens. Search logic, filters, thresholds, and evidence links are unchanged. Includes the separate synthetic Training view and the investigation documentation.
+
+## Claims to avoid
+
+Do not claim Splunk endorsement or certification, Splunk Cloud compatibility, universal Windows field compatibility, guaranteed attack detection, production-scale performance, or automated incident response. Do not mark compatibility with versions that were not actually exercised.
