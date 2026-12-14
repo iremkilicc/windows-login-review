@@ -1,4 +1,4 @@
-Windows Login Review 0.4.2
+Windows Login Review 0.4.3
 ==========================
 
 PURPOSE
@@ -9,10 +9,11 @@ credentials, custom roles, or automated response actions are installed.
 
 COMPATIBILITY AND REQUIREMENTS
 Target: Splunk Enterprise. Version 0.4.1 was installed and exercised on Windows
-with Splunk Enterprise 10.6.2.5 using synthetic training events only. Version 0.4.2
-changes the layout only and was exercised the same way. Real Windows Security
-data has not been tested. Splunk Cloud compatibility has not been
-established. Do not advertise untested versions or Cloud approval.
+with Splunk Enterprise 10.6.2, patch 5, using synthetic training events only.
+Version 0.4.2 changes the layout only and was exercised the same way. Version
+0.4.3 updates the support link and package metadata only. Real Windows Security
+data has not been tested. Splunk Cloud compatibility has not been established.
+Do not advertise untested versions or Cloud approval.
 Users need an existing Splunk role with access to their chosen index. The app
 does not grant index access. Windows events must already be ingested and have
 correct event timestamps and fields. The app does not collect or repair logs.
@@ -100,10 +101,10 @@ Search limits/warnings: narrow the time range and inspect the Splunk job message
 Upgrade seems unchanged: hard refresh; check for user overrides in local/.
 
 SUPPORT AND RELEASE STATUS
-Publisher: iremkilicc. Support/contact: https://github.com/iremkilicc
-This is a community candidate with no SLA. Publisher
-identity was provided by the owner. A dedicated issue tracker will be linked
-after the public repository exists.
+Publisher: iremkilicc. Support and issue tracker:
+https://github.com/iremkilicc/windows-login-review/issues
+This is a community project with no SLA. Publisher identity was provided by
+the owner. Open an issue for bug reports and questions.
 No submission or approval is claimed. See the project release checklist.
 
 LICENSE

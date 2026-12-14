@@ -16,14 +16,14 @@ Findings are investigation leads. They do not by themselves prove compromise. Th
 
 ## Install
 
-In Splunk Enterprise, open **Apps → Manage Apps → Install app from file** and choose `dist/soc_login_review-0.4.2.tar.gz`. The main view uses data already indexed in your Splunk environment. For the included synthetic lab, open the training view and follow `data/BEKLENEN-SONUCLAR.md`.
+In Splunk Enterprise, open **Apps → Manage Apps → Install app from file** and choose `dist/soc_login_review-0.4.3.tar.gz`. The main view uses data already indexed in your Splunk environment. For the included synthetic lab, open the training view and follow `data/BEKLENEN-SONUCLAR.md`.
 
-The app has been exercised with synthetic training events on Splunk Enterprise 10.6.2.5. Real Windows log mappings and Splunk Cloud compatibility have not been established. See `soc_login_review/README.txt` for configuration, field mapping, troubleshooting, and limits.
+The app has been exercised with synthetic training events on Splunk Enterprise 10.6.2, patch 5. Real Windows log mappings and Splunk Cloud compatibility have not been established. See `soc_login_review/README.txt` for configuration, field mapping, troubleshooting, and limits.
 
 ## Project files
 
 - `soc_login_review/` — app source
-- `dist/soc_login_review-0.4.2.tar.gz` — installable app package
+- `dist/soc_login_review-0.4.3.tar.gz` — installable app package
 - `data/` — synthetic training records and expected results
 - `searches/` — SPL searches used by the app
 - `docs/` — test notes, example investigation, design notes, and release checklist

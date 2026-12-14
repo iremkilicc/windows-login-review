@@ -1,2 +1,2 @@
-873ed4a610f4c755e7338c12fe3b9948d3841b2b20e7c78be2d391c537867f74  soc_login_review-0.4.2.tar.gz
-7117398c106d51d04a8d296121d30151d7980e92d43b504c27cbbab64d2d186d  soc_login_review-source-0.4.2.zip
+3347fad38902e62d1da1a59d0580c5850a7b47d236f77e9b0abc4bbb2d5ef70a  soc_login_review-0.4.3.tar.gz
+e978ea68f5069c9288b610c142641e0aeb916fb97e0fa6b6fedd0e367e8f01ad  soc_login_review-source-0.4.3.zip

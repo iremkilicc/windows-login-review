@@ -1,0 +1,17 @@
+{
+  "version": "0.4.3",
+  "fixture_events": 4170,
+  "counts": {
+    "4625": 550,
+    "4624": 3620
+  },
+  "xml_package_checks": "passed",
+  "native_dispatch": "bounded selected period",
+  "training_dispatch": "epoch to +10y, then parsed-time filtering",
+  "new_version_spl_execution": "NOT TESTED by this script; live runs are recorded in docs/TEST-RAPORU.md",
+  "real_windows_log_ingestion": "NOT TESTED: no matching local events found",
+  "previous_0.2.2": "user-supplied results matched expected totals and five sequence candidates",
+  "previous_0.4.0": "installed and live-tested on Splunk Enterprise 10.6.2, patch 5, with the training index; see docs/TEST-RAPORU.md",
+  "previous_0.4.1": "installed and live-tested on Splunk Enterprise 10.6.2, patch 5, with the training index; see docs/TEST-RAPORU.md",
+  "appinspect": "Run separate official CLI; not represented by these checks"
+}

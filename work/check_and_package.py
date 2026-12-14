@@ -3,6 +3,7 @@ These checks never claim to execute SPL. Run AppInspect separately.
 """
 import configparser
 import csv
+import gzip
 import io
 import json
 import tarfile
@@ -90,17 +91,18 @@ for filename in ('README.txt','LICENSE','CHANGELOG.txt','metadata/default.meta',
 assert len(list((root/'searches').glob('*.spl')))==11
 out=root/'dist';out.mkdir(exist_ok=True)
 archive=out/f'{app.name}-{version}.tar.gz'
-with tarfile.open(archive,'w:gz') as tar:
-    for path in sorted(app.rglob('*')):
-        if not path.is_file():continue
-        rel=path.relative_to(app)
-        assert not set(rel.parts)&{'local','__pycache__','.git','.venv'}
-        content=path.read_bytes()
-        if path.suffix in ('.conf','.xml','.meta','.txt') or path.name=='LICENSE':
-            content=content.decode('utf-8-sig').replace('\r\n','\n').encode('utf-8')
-        info=tarfile.TarInfo(f'{app.name}/{rel.as_posix()}')
-        info.size=len(content);info.mode=0o644;info.uid=0;info.gid=0;info.mtime=0
-        tar.addfile(info,io.BytesIO(content))
+with archive.open('wb') as raw, gzip.GzipFile(filename='',fileobj=raw,mode='wb',mtime=0) as compressed:
+    with tarfile.open(fileobj=compressed,mode='w') as tar:
+        for path in sorted(app.rglob('*')):
+            if not path.is_file():continue
+            rel=path.relative_to(app)
+            assert not set(rel.parts)&{'local','__pycache__','.git','.venv'}
+            content=path.read_bytes()
+            if path.suffix in ('.conf','.xml','.meta','.txt') or path.name=='LICENSE':
+                content=content.decode('utf-8-sig').replace('\r\n','\n').encode('utf-8')
+            info=tarfile.TarInfo(f'{app.name}/{rel.as_posix()}')
+            info.size=len(content);info.mode=0o644;info.uid=0;info.gid=0;info.mtime=0
+            tar.addfile(info,io.BytesIO(content))
 with tarfile.open(archive) as tar:
     for member in tar.getmembers():
         assert member.name.startswith(app.name+'/') and '..' not in member.name.split('/')
@@ -109,8 +111,8 @@ report={'version':version,'fixture_events':len(rows),'counts':dict(Counter(r['Ev
         'xml_package_checks':'passed','native_dispatch':'bounded selected period','training_dispatch':'epoch to +10y, then parsed-time filtering',
         'new_version_spl_execution':'NOT TESTED by this script; live runs are recorded in docs/TEST-RAPORU.md','real_windows_log_ingestion':'NOT TESTED: no matching local events found',
         'previous_0.2.2':'user-supplied results matched expected totals and five sequence candidates',
-        'previous_0.4.0':'installed and live-tested on Splunk 10.6.2.5 with the training index; see docs/TEST-RAPORU.md',
-        'previous_0.4.1':'installed and live-tested on Splunk 10.6.2.5 with the training index; see docs/TEST-RAPORU.md',
+        'previous_0.4.0':'installed and live-tested on Splunk Enterprise 10.6.2, patch 5, with the training index; see docs/TEST-RAPORU.md',
+        'previous_0.4.1':'installed and live-tested on Splunk Enterprise 10.6.2, patch 5, with the training index; see docs/TEST-RAPORU.md',
         'appinspect':'Run separate official CLI; not represented by these checks'}
 (out/'validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps(report,ensure_ascii=False,indent=2));print(f'Archive: {archive}')

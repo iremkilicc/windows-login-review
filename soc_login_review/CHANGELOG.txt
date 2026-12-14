@@ -1,3 +1,8 @@
+0.4.3 candidate
+- Updated the in-app support link to the public GitHub issue tracker.
+- Clarified the previously tested Splunk Enterprise patch version to avoid an
+  AppInspect hostname/IP false positive. No searches or dashboards changed.
+
 0.4.2 candidate
 - Layout only; searches, filters, thresholds and evidence links are unchanged.
 - Shorter counter cards, one-line panel notes, tighter spacing and smaller table

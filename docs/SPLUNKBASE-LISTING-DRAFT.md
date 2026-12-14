@@ -1,4 +1,4 @@
-# Splunkbase listing draft — version 0.4.2
+# Splunkbase listing draft — version 0.4.3 candidate
 
 Draft only. Not submitted, published, or approved.
 
@@ -12,7 +12,7 @@ Draft only. Not submitted, published, or approved.
 - License: MIT License
 - Source and issue tracker: https://github.com/iremkilicc/windows-login-review
 - Support level: community project; no SLA
-- Compatibility: Splunk Enterprise 10.6.2.5 was exercised with synthetic training events. Splunk Cloud compatibility and real Windows log mappings are not established.
+- Compatibility: Splunk Enterprise 10.6.2, patch 5 was exercised with synthetic training events. Splunk Cloud compatibility and real Windows log mappings are not established.
 
 ## Short description
 
@@ -24,11 +24,13 @@ Windows Login Review is a focused, read-only Splunk app for investigating existi
 
 The app includes account, source IP, time-range, and evidence views, plus a separate Training view for the project's synthetic lab. Findings are investigation leads, not proof of compromise. The app does not collect logs, repair indexed timestamps, contact external services, assign privileges, block traffic, or take automated response actions.
 
-The package was exercised with synthetic training events on Splunk Enterprise 10.6.2.5. Real Windows Security data and Splunk Cloud compatibility have not been established. Review the included README for field mappings, time behavior, limits, installation, and troubleshooting.
+The package was exercised with synthetic training events on Splunk Enterprise 10.6.2, patch 5. Real Windows Security data and Splunk Cloud compatibility have not been established. Review the included README for field mappings, time behavior, limits, installation, and troubleshooting.
 
-## Version 0.4.2 release notes
+## Version 0.4.3 candidate notes
 
-Improved dashboard layout for wide and narrow screens. Search logic, filters, thresholds, and evidence links are unchanged. Includes the separate synthetic Training view and the investigation documentation.
+- Updated the in-app support link to the public GitHub issue tracker.
+- Clarified the previously tested Splunk Enterprise patch version in package documentation.
+- No SPL searches or dashboards changed from 0.4.2.
 
 ## Claims to avoid
 
